@@ -1,0 +1,4 @@
+127.0.0.1 - - [29/Apr/2026 21:53:34] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [29/Apr/2026 21:53:35] "GET /assets/css/styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [29/Apr/2026 21:53:35] "GET /assets/js/functions.js HTTP/1.1" 200 -
+127.0.0.1 - - [29/Apr/2026 21:53:35] "GET /assets/js/saavn-search.js HTTP/1.1" 200 -
