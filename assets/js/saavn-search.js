@@ -50,8 +50,8 @@ lastSearch = decodeURI(window.location.hash.substring(1));
 for(let track of json) {
 
 
-song_name = TextAbstract(track.name,25);
-album_name = TextAbstract(track.album.name,20);
+song_name = escapeHtml(TextAbstract(track.name,25));
+album_name = escapeHtml(TextAbstract(track.album.name,20));
 if (track.album.name == track.name) {
     album_name = ""
 }
@@ -65,9 +65,9 @@ if (play_time.startsWith("00:")) {
     play_time = play_time.slice(3);
 }
 var song_id = track.id;
-var year = track.year;
+var year = escapeHtml(track.year);
 var song_image = track.image[1].link;
-var song_artist = TextAbstract(track.primaryArtists,30);
+var song_artist = escapeHtml(TextAbstract(track.primaryArtists,30));
 var bitrate = document.getElementById('saavn-bitrate');
 var bitrate_i = bitrate.options[bitrate.selectedIndex].value;
 if(track.downloadUrl) {
@@ -90,7 +90,7 @@ if (bitrate_i == 4) {quality = 320} else {quality = 160;}
               <p id="${song_id}-a" class="fit-content" style="margin:0px;color:#fff;max-width:100%;">${album_name}<br/></p>
               <p id="${song_id}-ar" class="fit-content" style="margin:0px;color:#fff;max-width:100%;">${song_artist}<br/></p>
               <button class="btn btn-primary song-btn" type="button" style="margin:0px 2px;" onclick='PlayAudio("${download_url}","${song_id}")'>▶</button>
-              <button class="btn btn-primary song-btn" type="button" style="margin:0px 2px;" onclick='window.open("${download_url}")'>DL</button>
+              <button class="btn btn-primary song-btn" type="button" style="margin:0px 2px;" onclick='DownloadAudio("${download_url}","${song_id}")'>DL</button>
               <p class="float-right fit-content" style="margin:0px;color:#fff;padding-right:10px;padding-top:15px;">${play_time}<br/></p>
           </div>
       </div>
@@ -139,3 +139,42 @@ $('#saavn-bitrate').on('change', function () {
     } */
 });
 document.getElementById("loadmore").addEventListener('click',nextPage)
+
+function DownloadAudio(url, song_id) {
+    if (!results_objects[song_id]) {
+        console.error("Song ID not found in results_objects");
+        return;
+    }
+    var track = results_objects[song_id].track;
+    var raw_song_name = track.name || "Unknown_Song";
+    var raw_artist_name = track.primaryArtists || "Unknown_Artist";
+
+    // Sanitize for filename
+    var safe_song_name = raw_song_name.replace(/[^a-zA-Z0-9\s_-]/g, '').trim();
+    var safe_artist_name = raw_artist_name.replace(/[^a-zA-Z0-9\s_-]/g, '').trim();
+    var filename = safe_artist_name + " - " + safe_song_name + ".m4a";
+
+    fetch(url)
+        .then(response => response.blob())
+        .then(blob => {
+            var blobUrl = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(blobUrl);
+        })
+        .catch(error => console.error('Download error:', error));
+}
+
+function escapeHtml(text) {
+  if (!text) return text;
+  return text.toString()
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
